@@ -1,0 +1,28 @@
+version: '3.8'
+
+# File: docker-compose.yml 
+
+services:
+  runsql_mysql:
+    image: mysql/mysql-server:8.0
+    container_name: runsql_mysql
+    restart: always
+    command: --default-authentication-plugin=mysql_native_password 
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: RunSQL
+      MYSQL_USER: user
+      MYSQL_PASSWORD: root
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD", "mysqladmin" ,"ping", "-h", "localhost", "-u", "root", "-pROOT"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  mysql_data:
